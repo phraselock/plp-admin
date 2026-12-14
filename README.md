@@ -61,6 +61,7 @@ Run it again to update: existing settings are offered as defaults, the admin tok
 | nginx | `/etc/nginx/phraselock.d/plp-admin.conf` (`/admin/` to the plp-admin port, client certificate required) |
 | CA keys for issuing client certificates | symlinks in `certs/CA/service` to `/opt/phraselock/pki-scripts` (PhraseLock-Bridge) |
 | Summary of the installation | `/opt/phraselock/admin/admin-setup.txt` (root only) |
+| Public keys of the phones (KeePass sync) | `peer-config.db` (SQLite) or Redis; listed and deleted under `/admin/keepass-device` |
 
 - **Replaces plp-backend and plp-custom.** They must not run at the same time (plp-custom uses the same port). If the
   installer finds them running or enabled it offers to stop and disable them (`systemctl stop` / `disable`).

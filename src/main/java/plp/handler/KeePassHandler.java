@@ -11,6 +11,8 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import plp.lib.ConfigPathResolver;
 import plp.lib.KeePassUserStore;
+import plp.lib.PeerConfigStoreFactory;
+import plp.ui.KeePassDevicePage;
 import plp.ui.KeePassPage;
 
 import java.io.ByteArrayOutputStream;
@@ -86,6 +88,26 @@ public class KeePassHandler
         catch (NumberFormatException ignored) {}
       }
       ctx.redirect(adminUrl(ctx, ""));
+    });
+
+    // ── Devices (peer keys) ──────────────────────────────────────────────────
+
+    config.routes.get("/admin/keepass-device", ctx ->
+    {
+      ctx.contentType("text/html; charset=UTF-8");
+      ctx.result(KeePassDevicePage.render(PeerConfigStoreFactory.getInstance().listPeerConfigs()));
+    });
+
+    config.routes.post("/admin/keepass-device/delete", ctx ->
+    {
+      String peer = ctx.formParam("peer");
+      if (peer != null && !peer.isBlank())
+      {
+        PeerConfigStoreFactory.getInstance().deletePeerConfig(peer.trim());
+        Log.i("[KeePassHandler] Device key deleted: " + peer.trim());
+      }
+      String tok = ctx.queryParam("token");
+      ctx.redirect("/admin/keepass-device" + (tok == null || tok.isBlank() ? "" : "?token=" + tok));
     });
 
     // ── QR code ──────────────────────────────────────────────────────────────

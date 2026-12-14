@@ -4,7 +4,9 @@ import com.ipoxo.plcore.lib.Log;
 
 import java.nio.file.Path;
 import java.sql.*;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 
 public class SqlitePeerConfigStore implements PeerConfigStore
 {
@@ -71,5 +73,41 @@ public class SqlitePeerConfigStore implements PeerConfigStore
       Log.e("[PeerConfigStore] readPeerConfig: " + e.getMessage());
     }
     return null;
+  }
+
+  @Override
+  public Map<String, Set<String>> listPeerConfigs()
+  {
+    Map<String, Set<String>> result = new TreeMap<>();
+    try (Connection conn = DriverManager.getConnection(dbUrl);
+         Statement stmt = conn.createStatement();
+         ResultSet rs = stmt.executeQuery("SELECT peer, config FROM peer_config"))
+    {
+      while (rs.next())
+      {
+        result.put(rs.getString("peer"), Set.of(rs.getString("config")));
+      }
+    }
+    catch (Exception e)
+    {
+      Log.e("[PeerConfigStore] listPeerConfigs: " + e.getMessage());
+    }
+    return result;
+  }
+
+  @Override
+  public void deletePeerConfig(String peer)
+  {
+    try (Connection conn = DriverManager.getConnection(dbUrl);
+         PreparedStatement ps = conn.prepareStatement(
+           "DELETE FROM peer_config WHERE peer=?"))
+    {
+      ps.setString(1, peer);
+      ps.executeUpdate();
+    }
+    catch (Exception e)
+    {
+      Log.e("[PeerConfigStore] deletePeerConfig: " + e.getMessage());
+    }
   }
 }

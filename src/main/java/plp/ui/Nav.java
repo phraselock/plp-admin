@@ -21,6 +21,7 @@ public class Nav
           tile("/admin/smartcard-user",  "SmartCard Users",  currentPath),
           tile("/admin/keepass",         "KeePass",          currentPath),
           tile("/admin/keepass-user",    "KeePass Users",    currentPath),
+          tile("/admin/keepass-device",  "KeePass Devices",  currentPath),
           span("UUID")
             .withStyle(
               "padding:4px 14px;border-radius:20px;font-size:12px;cursor:pointer;" +
